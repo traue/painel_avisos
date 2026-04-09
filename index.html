@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel de Recados</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📢</text></svg>">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -37,6 +38,27 @@
                     </label>
                     <span class="toggle-label">Incluir relógio no aviso</span>
                 </div>
+
+                <div class="checkbox-group">
+                    <label class="ios-toggle">
+                        <input type="checkbox" id="includeDate">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="toggle-label">Incluir data atual no aviso</span>
+                </div>
+
+                <div class="color-group">
+                    <div class="color-picker-item">
+                        <label for="bgColor">Cor de fundo do aviso:</label>
+                        <input type="color" id="bgColor" value="#457b9d">
+                        <button class="btn-reset" id="resetBgColor" title="Restaurar padrão">↺</button>
+                    </div>
+                    <div class="color-picker-item">
+                        <label for="fontColor">Cor da fonte do aviso:</label>
+                        <input type="color" id="fontColor" value="#1d3557">
+                        <button class="btn-reset" id="resetFontColor" title="Restaurar padrão">↺</button>
+                    </div>
+                </div>
                 
                 <div class="action-buttons">
                     <button class="btn btn-primary" id="generateBtn">
@@ -65,11 +87,13 @@
         
         <footer>
             <p>Desenvolvido por Thiago G. Traue ∙ <a href="https://github.com/traue/painel_avisos" target="_blank">Repositório</a></p>
+            <p style="margin-top: 0.5rem;"><a href="https://buymeacoffee.com/traue" target="_blank">☕ Pague-me um café</a></p>
         </footer>
     </div>
     
     <!-- Tela de exibição do aviso em tela cheia -->
     <div id="announcementDisplay">
+        <div class="announcement-date" id="announcementDate"></div>
         <button class="close-btn" id="closeBtn">×</button>
         <div class="announcement-content">
             <div class="announcement-text" id="announcementText"></div>

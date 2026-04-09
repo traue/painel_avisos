@@ -1,15 +1,25 @@
 // Elementos DOM
 const messageEditor = document.getElementById('messageEditor');
 const includeClockCheckbox = document.getElementById('includeClock');
+const includeDateCheckbox = document.getElementById('includeDate');
+const bgColorInput = document.getElementById('bgColor');
+const fontColorInput = document.getElementById('fontColor');
+const resetBgColorBtn = document.getElementById('resetBgColor');
+const resetFontColorBtn = document.getElementById('resetFontColor');
 const historyList = document.getElementById('historyList');
 const announcementDisplay = document.getElementById('announcementDisplay');
 const announcementText = document.getElementById('announcementText');
 const announcementClock = document.getElementById('announcementClock');
+const announcementDate = document.getElementById('announcementDate');
 const generateBtn = document.getElementById('generateBtn');
 const saveBtn = document.getElementById('saveBtn');
 const clearHistoryBtn = document.getElementById('clearHistoryBtn');
 const closeBtn = document.getElementById('closeBtn');
 const toolbarButtons = document.querySelectorAll('.toolbar button');
+
+// Cores padrão
+const DEFAULT_BG_COLOR = '#457b9d';
+const DEFAULT_FONT_COLOR = '#1d3557';
 
 // Variáveis
 let clockInterval = null;
@@ -25,9 +35,11 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Adicionar event listeners
     generateBtn.addEventListener('click', generateAnnouncement);
-    saveBtn.addEventListener('click', saveToHistory);
+    saveBtn.addEventListener('click', () => saveToHistory(false));
     clearHistoryBtn.addEventListener('click', clearAllHistory);
     closeBtn.addEventListener('click', closeAnnouncement);
+    resetBgColorBtn.addEventListener('click', () => { bgColorInput.value = DEFAULT_BG_COLOR; });
+    resetFontColorBtn.addEventListener('click', () => { fontColorInput.value = DEFAULT_FONT_COLOR; });
     
     // Adicionar event listeners para os botões da toolbar
     toolbarButtons.forEach(button => {
@@ -141,9 +153,23 @@ function generateAnnouncement() {
     saveToHistory(true);
     
     announcementText.innerHTML = content;
-    
+
+    // Aplicar cores personalizadas
+    applyAnnouncementColors(bgColorInput.value, fontColorInput.value);
+
+    // Data
+    if (includeDateCheckbox.checked) {
+        const now = nowWithOffset();
+        announcementDate.textContent = now.toLocaleDateString('pt-BR', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+        announcementDate.style.display = 'block';
+    } else {
+        announcementDate.style.display = 'none';
+    }
+
+    // Relógio
     if (includeClockCheckbox.checked) {
-        // Inicia o clock (tenta servidor público e, se não, usa local)
         startClock(true);
     } else {
         startClock(false);
@@ -154,6 +180,13 @@ function generateAnnouncement() {
     
     announcementDisplay.style.display = 'flex';
     document.body.classList.add('fullscreen-mode');
+}
+
+// Aplica cores de fundo e fonte no aviso em tela cheia
+function applyAnnouncementColors(bgColor, fontColor) {
+    announcementDisplay.style.background = bgColor;
+    announcementText.style.color = fontColor;
+    announcementDate.style.color = fontColor;
 }
 
 // Abrir tela cheia
@@ -232,6 +265,9 @@ function saveToHistory(silent = false) {
     }
     
     const includeClock = includeClockCheckbox.checked;
+    const includeDate = includeDateCheckbox.checked;
+    const bgColor = bgColorInput.value;
+    const fontColor = fontColorInput.value;
     // Usa agora com offset (serverTimeOffset) se houver
     const timestamp = nowWithOffset().toLocaleString('pt-BR');
     
@@ -242,6 +278,9 @@ function saveToHistory(silent = false) {
     history.unshift({
         content: content,
         includeClock: includeClock,
+        includeDate: includeDate,
+        bgColor: bgColor,
+        fontColor: fontColor,
         timestamp: timestamp,
         id: Date.now() // ID único baseado no timestamp local (ok para a maioria dos casos)
     });
@@ -274,7 +313,10 @@ function loadHistory() {
             <div class="history-content">
                 <div class="history-date">${item.timestamp}</div>
                 <div class="history-text">${item.content}</div>
-                <div class="history-meta">${item.includeClock ? 'Com relógio' : 'Sem relógio'}</div>
+                <div class="history-meta">
+                    ${item.includeClock ? 'Com relógio' : 'Sem relógio'}
+                    ${item.includeDate ? ' ∙ Com data' : ''}
+                </div>
             </div>
             <div class="history-actions">
                 <button onclick="replayAnnouncement(${item.id})" title="Reproduzir">▶️</button>
@@ -292,8 +334,24 @@ function replayAnnouncement(id) {
     
     if (item) {
         announcementText.innerHTML = item.content;
+
+        // Aplicar cores (usa padrão se o item não tiver cores salvas)
+        const bgColor = item.bgColor || DEFAULT_BG_COLOR;
+        const fontColor = item.fontColor || DEFAULT_FONT_COLOR;
+        applyAnnouncementColors(bgColor, fontColor);
+
+        // Data
+        if (Boolean(item.includeDate)) {
+            const now = nowWithOffset();
+            announcementDate.textContent = now.toLocaleDateString('pt-BR', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+            announcementDate.style.display = 'block';
+        } else {
+            announcementDate.style.display = 'none';
+        }
         
-        if (item.includeClock) {
+        if (Boolean(item.includeClock)) {
             // Inicia clock (tentará sincronizar)
             startClock(true);
         } else {
