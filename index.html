@@ -5,9 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel de Recados</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📢</text></svg>">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#457b9d">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- Toggle modo escuro -->
+    <button class="dark-mode-toggle" id="darkModeToggle" title="Alternar modo escuro">🌙</button>
+
     <div class="container">
         <header>
             <h1>Painel de Recados</h1>
@@ -30,39 +35,95 @@
                         <div id="messageEditor" contenteditable="true"></div>
                     </div>
                 </div>
+
+                <!-- Prévia ao vivo -->
+                <div class="preview-container">
+                    <label>Prévia:</label>
+                    <div class="preview-box" id="previewBox">
+                        <span class="preview-placeholder">Digite algo acima para ver a prévia...</span>
+                    </div>
+                </div>
                 
-                <div class="checkbox-group">
-                    <label class="ios-toggle">
-                        <input type="checkbox" id="includeClock">
-                        <span class="toggle-slider"></span>
-                    </label>
-                    <span class="toggle-label">Incluir relógio no aviso</span>
+                <div class="options-grid">
+                    <div class="checkbox-group">
+                        <label class="ios-toggle">
+                            <input type="checkbox" id="includeClock">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="toggle-label">Incluir relógio</span>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <label class="ios-toggle">
+                            <input type="checkbox" id="includeDate">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="toggle-label">Incluir data atual</span>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <label class="ios-toggle">
+                            <input type="checkbox" id="includeCountdown">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="toggle-label">Temporizador</span>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <label class="ios-toggle">
+                            <input type="checkbox" id="includeQrCode">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="toggle-label">QR Code</span>
+                    </div>
                 </div>
 
-                <div class="checkbox-group">
-                    <label class="ios-toggle">
-                        <input type="checkbox" id="includeDate">
-                        <span class="toggle-slider"></span>
-                    </label>
-                    <span class="toggle-label">Incluir data atual no aviso</span>
+                <!-- Countdown config -->
+                <div class="conditional-group" id="countdownConfig" style="display:none;">
+                    <label for="countdownMinutes">Minutos para o temporizador:</label>
+                    <input type="number" id="countdownMinutes" min="1" max="180" value="10" class="input-field">
+                </div>
+
+                <!-- QR Code URL -->
+                <div class="conditional-group" id="qrCodeConfig" style="display:none;">
+                    <label for="qrCodeUrl">URL para o QR Code:</label>
+                    <input type="url" id="qrCodeUrl" placeholder="https://exemplo.com" class="input-field">
+                </div>
+
+                <!-- Slider de tamanho da fonte -->
+                <div class="slider-group">
+                    <label for="fontSizeSlider">Tamanho da fonte: <span id="fontSizeValue">2.5</span>rem</label>
+                    <input type="range" id="fontSizeSlider" min="1.5" max="5" step="0.1" value="2.5" class="range-slider">
                 </div>
 
                 <div class="color-group">
                     <div class="color-picker-item">
-                        <label for="bgColor">Cor de fundo do aviso:</label>
+                        <label for="bgColor">Fundo do aviso:</label>
                         <input type="color" id="bgColor" value="#457b9d">
                         <button class="btn-reset" id="resetBgColor" title="Restaurar padrão">↺</button>
                     </div>
                     <div class="color-picker-item">
-                        <label for="fontColor">Cor da fonte do aviso:</label>
+                        <label for="fontColor">Fonte do aviso:</label>
                         <input type="color" id="fontColor" value="#1d3557">
                         <button class="btn-reset" id="resetFontColor" title="Restaurar padrão">↺</button>
+                    </div>
+                </div>
+
+                <!-- Temas predefinidos -->
+                <div class="themes-group">
+                    <label>Temas rápidos:</label>
+                    <div class="theme-buttons">
+                        <button class="btn-theme" data-bg="#457b9d" data-font="#1d3557" title="Padrão">🔵 Padrão</button>
+                        <button class="btn-theme" data-bg="#c1121f" data-font="#ffffff" title="Urgente">🔴 Urgente</button>
+                        <button class="btn-theme" data-bg="#1d3557" data-font="#f1faee" title="Institucional">🏛️ Institucional</button>
+                        <button class="btn-theme" data-bg="#2a9d8f" data-font="#ffffff" title="Informativo">🟢 Informativo</button>
+                        <button class="btn-theme" data-bg="#e9c46a" data-font="#264653" title="Celebração">🎉 Celebração</button>
                     </div>
                 </div>
                 
                 <div class="action-buttons">
                     <button class="btn btn-primary" id="generateBtn">
-                        <span>Gerar e Mostrar Aviso</span>
+                        <span>Gerar Aviso (Ctrl+Enter)</span>
                     </button>
                     <button class="btn btn-warning" id="saveBtn">
                         <span>Salvar no Histórico</span>
@@ -71,23 +132,33 @@
             </div>
             
             <div class="card">
-                <h2 class="card-title">Histórico de Avisos</h2>
-                
-                <div class="action-buttons" style="margin-bottom: 1rem;">
-                    <button class="btn btn-danger" id="clearHistoryBtn">
-                        <span>Limpar Todo Histórico</span>
-                    </button>
+                <div class="history-header">
+                    <h2 class="card-title" style="border:none;margin:0;padding:0;">Histórico de Avisos</h2>
+                    <div class="history-header-actions">
+                        <button class="btn btn-primary btn-sm" id="rotateBtn" title="Reproduzir todos em rotação">
+                            <span>🔄 Rotacionar</span>
+                        </button>
+                        <button class="btn btn-danger btn-sm" id="clearHistoryBtn">
+                            <span>🗑️ Limpar Tudo</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Configuração de rotação -->
+                <div class="conditional-group" id="rotateConfig" style="display:none;">
+                    <label for="rotateInterval">Intervalo entre avisos (segundos):</label>
+                    <input type="number" id="rotateInterval" min="3" max="120" value="10" class="input-field">
+                    <button class="btn btn-primary btn-sm" id="startRotateBtn" style="margin-top:0.5rem;">▶️ Iniciar Rotação</button>
                 </div>
                 
-                <div class="history-list" id="historyList">
-                    <!-- Os itens do histórico serão inseridos aqui via JavaScript -->
-                </div>
+                <div class="history-list" id="historyList"></div>
             </div>
         </div>
         
         <footer>
             <p>Desenvolvido por Thiago G. Traue ∙ <a href="https://github.com/traue/painel_avisos" target="_blank">Repositório</a></p>
             <p style="margin-top: 0.5rem;"><a href="https://buymeacoffee.com/traue" target="_blank">☕ Pague-me um café</a></p>
+            <p style="margin-top: 0.25rem; font-size: 0.75rem; opacity: 0.6;">Atalhos: Ctrl+Enter (gerar) ∙ ESC (fechar aviso)</p>
         </footer>
     </div>
     
@@ -97,10 +168,14 @@
         <button class="close-btn" id="closeBtn">×</button>
         <div class="announcement-content">
             <div class="announcement-text" id="announcementText"></div>
+            <div class="announcement-countdown" id="announcementCountdown"></div>
             <div class="announcement-clock" id="announcementClock"></div>
+            <div class="announcement-qr" id="announcementQr"></div>
         </div>
     </div>
 
+    <!-- QR Code library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
